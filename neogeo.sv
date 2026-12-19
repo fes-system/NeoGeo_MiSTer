@@ -162,6 +162,7 @@ localparam CONF_STR = {
 
 wire locked;
 wire CLK_48M, CLK_96M;
+wire ddr_clk = CLK_96M; // FES TEST ONLY: the DDRAM side clock (DDRAM_CLK is tied off)
 assign CLK_VIDEO = CLK_48M;
 wire clk_sys = CLK_48M;
 
@@ -1612,7 +1613,7 @@ wire [7:0] M1_ROM_DATA;
 reg z80rd_req;
 wire z80rd_ack;
 wire z80_rom_rd = ~(nSDMRD | nSDROM | SYSTEM_CDx);
-always @(posedge DDRAM_CLK) begin
+always @(posedge ddr_clk) begin
 	reg old_rd, old_rd1;
 	
 	old_rd <= z80_rom_rd;
@@ -1692,7 +1693,38 @@ begin
 	end
 end
 
-assign DDRAM_CLK = CLK_96M;
+// FES TEST ONLY (branch fes-test-ddram-off): the shell does not offer DDRAM
+// yet, so DDRAM_* are tied off and the core's ddram port talks to a stand-in
+// that answers every read burst with a pattern. It keeps the core's DDRAM
+// paths in the fit for timing; nothing loaded through DDRAM runs.
+assign DDRAM_CLK = 1'b0;
+assign DDRAM_BURSTCNT = 8'd0;
+assign DDRAM_ADDR = 29'd0;
+assign DDRAM_DIN = 64'd0;
+assign DDRAM_BE = 8'd0;
+assign DDRAM_RD = 1'b0;
+assign DDRAM_WE = 1'b0;
+wire  [7:0] tddr_burstcnt;
+wire [28:0] tddr_addr;
+wire        tddr_rd, tddr_we;
+wire [63:0] tddr_din;
+wire  [7:0] tddr_be;
+reg   [7:0] tddr_left = 0;
+reg  [28:0] tddr_raddr;
+reg  [63:0] tddr_dout;
+reg         tddr_ready = 0;
+always @(posedge ddr_clk) begin
+	tddr_ready <= 0;
+	if (tddr_left) begin
+		tddr_left  <= tddr_left - 1'd1;
+		tddr_raddr <= tddr_raddr + 1'd1;
+		tddr_dout  <= {2{tddr_raddr[28:0], 3'b101}};
+		tddr_ready <= 1;
+	end else if (tddr_rd) begin
+		tddr_left  <= tddr_burstcnt;
+		tddr_raddr <= tddr_addr;
+	end
+end
 
 // The ddram request and ack signals work on either edge
 // To trigger a read request, just set adpcm_rd to ~adpcm_rdack
@@ -1709,7 +1741,7 @@ wire ADPCMB_DATA_READY = ~((ADPCMB_READ_REQ ^ ADPCMB_READ_ACK) & (ADPCMB_ACK_COU
 
 reg OLD_CD_TR_RD_PCM;
 reg ADPCMA_RD_DTACK, ADPCMA_RD_WAIT;
-always @(posedge DDRAM_CLK) begin
+always @(posedge ddr_clk) begin
 	reg [1:0] ADPCMA_OE_SR;
 	reg [1:0] ADPCMB_OE_SR;
 	ADPCMA_OE_SR <= {ADPCMA_OE_SR[0], nSDROE};
@@ -1763,7 +1795,9 @@ reg [15:0] ddr_wr_din;
 reg ddr_we_byte;
 
 ddram DDRAM(
-	.*,
+	.DDRAM_CLK(ddr_clk), .DDRAM_BUSY(1'b0), .DDRAM_BURSTCNT(tddr_burstcnt), .DDRAM_ADDR(tddr_addr),
+	.DDRAM_DOUT(tddr_dout), .DDRAM_DOUT_READY(tddr_ready), .DDRAM_RD(tddr_rd), .DDRAM_DIN(tddr_din),
+	.DDRAM_BE(tddr_be), .DDRAM_WE(tddr_we),
 	
 	.cache_reset(~nRESET),
 
