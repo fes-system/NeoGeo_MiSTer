@@ -7,4 +7,18 @@ an upstream file is marked `FES:` with its reason.
 
 ## Changes from upstream
 
-- (none yet)
+- Video: the core feeds the shell its native pixels (CE_PIXEL, RGB, sync,
+  DE) and aspect ratio. MiSTer's scaler, scandoubler and video effects are
+  not built, and the menu options that only drove them are gone.
+- Memory: SDRAM through the shell's single 64 MiB chip; DDRAM (V ROMs, M1,
+  memory-card and save areas) through the shell's DDRAM window
+  (fes.mister-shell 1.4). Games larger than one chip's 64 MiB are refused.
+- Quartus Pro and Agilex 5: initial values at module scope, declarations
+  before use, split mixed declarations, nets for ports driven by instances,
+  VHDL package order, six .v files compiled as SystemVerilog, and dpram on
+  one clock with new-data reads. Each edit is marked `FES:`.
+- Loading: the FES runtime sends the cartridge, the system ROM, LO and SFIX
+  through the same ioctl indices as Main_MiSTer's .neo loader. The BIOS
+  comes from the user's own files and is never part of this repository or
+  any FES package.
+- Not ported yet: Neo Geo CD, memory cards and saves.
