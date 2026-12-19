@@ -17,7 +17,7 @@ altsyncram altsyncram_component (
 			.address_a (address_a),
 			.address_b (address_b),
 			.clock0 (clock_a),
-			.clock1 (clock_b),
+			.clock1 (clock_a), // FES: Agilex 5 has no two-clock true dual port; every user gives both ports CLK_48M
 			.data_a (data_a),
 			.data_b (data_b),
 			.wren_a (wren_a),
@@ -64,8 +64,8 @@ defparam
 	altsyncram_component.outdata_reg_b = "UNREGISTERED",
 	altsyncram_component.power_up_uninitialized = "FALSE",
 	altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
-	altsyncram_component.read_during_write_mode_port_a = "NEW_DATA_NO_NBE_READ",
-	altsyncram_component.read_during_write_mode_port_b = "NEW_DATA_NO_NBE_READ";
+	altsyncram_component.read_during_write_mode_port_a = "NEW_DATA_WITH_NBE_READ", // FES: Agilex 5 has no NO_NBE_READ; no byte enables here, so the same
+	altsyncram_component.read_during_write_mode_port_b = "NEW_DATA_WITH_NBE_READ"; // FES: as port a
 
 endmodule
 
