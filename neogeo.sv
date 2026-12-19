@@ -78,6 +78,9 @@ wire sdr_pri_sel;
 reg [6:0] sp0 = 0;
 wire use_mouse;
 reg use_sp = 0;
+reg [6:0] sp1 = 0;
+wire sdr2_cprd;
+wire sdr2_cpbusy;
 
 assign ADC_BUS  = 'Z;
 assign USER_OUT = '1;
@@ -1532,7 +1535,6 @@ neo_c1 C1(
 	.SYSTEM_TYPE({SYSTEM_CDx, SYSTEM_MVS})
 );
 
-reg [6:0] sp1 = 0;
 // FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
 reg latch_done = 0, ms_filtered = 0;
 always @(posedge clk_sys) begin
@@ -1861,9 +1863,7 @@ ddram DDRAM(
 
 assign ddr_cpaddr = cur_off;  // FES: declared above
 wire [26:0] sdr_cpaddr = cp_addr + cur_off;
-wire sdr2_cprd;
 wire        sdr_cprd = sdr1_cprd | sdr2_cprd;
-wire sdr2_cpbusy;
 wire        sdr_cpbusy = sdr1_cpbusy | sdr2_cpbusy;
 
 cpram cpram

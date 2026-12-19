@@ -91,6 +91,7 @@ wire D112B_OUT;
 wire WR_VRAM_ADDR;
 wire nCPU_WR_LOW;
 wire nCPU_WR_HIGH;
+wire WR_VRAM_RW;
 
 	wire [8:0] PIXELC;
 	wire [3:0] PIXEL_HPLUS;
@@ -542,7 +543,9 @@ wire nCPU_WR_HIGH;
 	assign CHG = CHG_r;
 	
 	// SS1/2 outputs, periodic
-	wire nFLIP, nCHG_D = ~CHG_D, R15_QD;
+	// FES: Quartus Pro refuses a declaration list that mixes initialised and plain names (17154)
+	wire nFLIP, R15_QD;
+	wire nCHG_D = ~CHG_D;
 	reg S48_nQ;
 	
 	// Latch nFLIP at pixel 264 (O62_Q). That will make the line buffers switch at pixel 267.
@@ -703,7 +706,7 @@ wire nCPU_WR_HIGH;
 	// R222A
 	assign SPR_CONTINUOUS = &{SPR_SIZE0, SPR_SIZE5, SPR_Y_SHRINK[8]};
 	
-	wire WR_VRAM_RW, WR_TIMER_HIGH, WR_TIMER_LOW, WR_IRQ_ACK, TIMER_IRQ_EN, AA_DISABLE, TIMER_STOP, nVRAM_WRITE_REQ;
+	wire WR_TIMER_HIGH, WR_TIMER_LOW, WR_IRQ_ACK, TIMER_IRQ_EN, AA_DISABLE, TIMER_STOP, nVRAM_WRITE_REQ;
 	lspc_regs_sync REGS_SYNC(CLK, RESET, nRESETP, M68K_ADDR, M68K_DATA, LSPOE, LSPWE, VMODE, RASTERC, AA_COUNT, VRAM_LOW_READ,
 					VRAM_HIGH_READ, WR_VRAM_ADDR, WR_VRAM_RW, WR_TIMER_HIGH, WR_TIMER_LOW, WR_IRQ_ACK, REG_VRAMADDR,
 					REG_VRAMMOD, REG_VRAMRW, REG_LSPCMODE, CPU_DATA_OUT, AA_SPEED,	TIMER_MODE,	TIMER_IRQ_EN,
