@@ -1,0 +1,911 @@
+{
+  "expression": "BSD-3-Clause AND GPL-2.0-or-later AND GPL-3.0-or-later",
+  "files": [
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "neogeo.sv"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/cd/CEGen.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/cd/cd.sv"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/cd/cdda.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/cd/drive.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2020 Alexey Melnikov"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cd/hps_ext.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/cd/lc8951.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cells/C43.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cells/bd3.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cells/fdm.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cells/fds.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cells/fds16bit.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cells/lt4.v"
+    },
+    {
+      "basis": "override: FX68K's licence is in rtl/cpu/FX68K/fx68k.txt",
+      "copyright": [
+        "Copyright (c) 2018 by Jorge Cwik"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu/FX68K/fx68k.sv"
+    },
+    {
+      "basis": "override: FX68K's licence is in rtl/cpu/FX68K/fx68k.txt",
+      "copyright": [
+        "Copyright (c) 2018 by Jorge Cwik"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu/FX68K/fx68kAlu.sv"
+    },
+    {
+      "basis": "override: FX68K's licence is in rtl/cpu/FX68K/fx68k.txt",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu/FX68K/uaddrPla.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig",
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig",
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80_ALU.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig",
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80_MCode.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80_Pack.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig",
+        "Copyright (c) 2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80_Reg.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80pa.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80s.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/cpu/cpu_68k.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu/cpu_z80.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/c1_inputs.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/c1_regs.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/c1_wait.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/io/clocks.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/com.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/neo_c1.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/io/neo_d0.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/io/neo_e0.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/neo_f0.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/neo_g0.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019 Alexey Melnikov"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/neo_pvc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019 Alexey Melnikov"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/neo_sma.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/pcm.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/register.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/resetp.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/io/syslatch.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/io/upd4990.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/io/watchdog.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/io/z80ctrl.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/io/zmc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcm.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcm_acc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcm_cnt.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcm_dbrom.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcm_div.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcm_drvA.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcm_drvB.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcm_gain.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcma_lut.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcmb.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcmb_cnt.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcmb_gain.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_adpcmb_interpol.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/adpcm/jt10_cen_burst.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt10.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt10_acc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_acc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_csr.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_div.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_dout.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_eg.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_eg_cnt.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_eg_comb.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_eg_ctrl.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_eg_final.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_eg_pure.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_eg_step.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_exprom.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_kon.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_lfo.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_logsin.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_mmr.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_mod.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_op.v"
+    },
+    {
+      "basis": "override: jt12's licence is rtl/jt12/LICENSE (GPL-3.0)",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_pcm.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_pg.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_pg_comb.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_pg_dt.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_pg_inc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_pg_sum.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_pm.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_reg.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_reg_ch.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_rst.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_sh.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_sh24.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_sh_rst.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_single_acc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_sumch.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_timers.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/jt12_top.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/mixer/jt12_comb.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/mixer/jt12_decim.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/mixer/jt12_fm_uprate.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/mixer/jt12_genmix.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt12/hdl/mixer/jt12_interpol.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt49/hdl/jt49.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt49/hdl/jt49_bus.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt49/hdl/jt49_cen.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt49/hdl/jt49_div.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt49/hdl/jt49_eg.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt49/hdl/jt49_exp.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jt49/hdl/jt49_noise.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/mem/backup.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2017 Sorgelig"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mem/ddram.sv"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/mem/dpram.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/mem/memcard.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2015-2019 Sorgelig"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mem/sdram.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/mem/sdram_mux.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/autoanim.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/video/fast_cycle.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/hshrink.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/irq.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/linebuffer.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/video/lspc2_a2.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/video/lspc2_clk.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/lspc_regs.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean 'Furrtek' Gonsalves"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/video/lspc_timer.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/neo_273.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/neo_b1.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019 Alexey Melnikov"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/video/neo_cmc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/slow_cycle.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/videosync.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sean Gonsalves"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video/zmc2_dot.v"
+    }
+  ],
+  "format": 1,
+  "problems": [],
+  "project": "neogeo",
+  "root_licence_files": [
+    "LICENSE"
+  ]
+}
