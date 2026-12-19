@@ -107,7 +107,7 @@ module sdram_mux(
 	wire CD_WR_SDRAM_SIG = CD_EXT_WR | CD_TR_WR_FIX | CD_TR_WR_SPR;
 	wire CD_LDS_ONLY_WR = CD_TR_WR_FIX;
 
-	wire [24:0] CD_REMAP_TR_ADDR;
+	reg  [24:0] CD_REMAP_TR_ADDR; // FES: a variable, as Quartus Pro assigns only variables procedurally
 	always_comb begin
 		casez({CD_EXT_RD, CD_EXT_WR, CD_TR_AREA})
 			// Read P1 (CD DMA) or Extended RAM (CD DMA+68K) $0100000~$01FFFFF
