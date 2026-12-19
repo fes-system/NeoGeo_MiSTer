@@ -24,9 +24,9 @@ module cpu_z80(
 	input [7:0] SDD_IN,
 	output [7:0] SDD_OUT,
 	output [15:0] SDA,
-	output reg nIORQ,
+	output nIORQ, // FES: nets, not variables: only T80pa's ports drive them (Quartus Pro 13458)
 	output nMREQ,
-	output reg nRD, nWR,
+	output nRD, nWR,
 	input nBUSRQ,
 	output nBUSAK,
 	input nINT, nNMI, nWAIT
