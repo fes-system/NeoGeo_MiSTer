@@ -98,6 +98,12 @@ module cd_sys(
 	
 	input DMA_SDRAM_BUSY
 );
+
+// FES: Quartus Pro keeps a net or variable used before its declaration as an implicit net
+// and drops the declaration's assignment (Warning 16746), so these are declared first.
+reg SECTOR_READY;
+wire LC8951_RD;
+wire LC8951_WR;
 	parameter MCLK = 96671316;
 
 	reg CD_nRESET_DRIVE;
@@ -173,7 +179,7 @@ module cd_sys(
 	                              (CD_SPEED == 2'd2) ? SECTOR_TIME_3X[20:0] :
 	                                                   SECTOR_TIME_4X[20:0];
 
-	reg SECTOR_READY; // For decoder interrupt
+	// FES: declared above // For decoder interrupt
 	reg SECTOR_FILLED[2];
 	reg [23:0] SECTOR_TIME_CNT;
 
@@ -566,8 +572,8 @@ module cd_sys(
 	wire READING = ~nAS & M68K_RW & (M68K_ADDR[23:12] == 12'hFF0) & SYSTEM_CDx;
 	wire WRITING = ~nAS & ~M68K_RW & (M68K_ADDR[23:12] == 12'hFF0) & SYSTEM_CDx;
 	
-	wire LC8951_RD = (READING & (M68K_ADDR[11:2] == 10'b0001_000000));	// FF0101, FF0103
-	wire LC8951_WR = (WRITING & (M68K_ADDR[11:2] == 10'b0001_000000));	// FF0101, FF0103
+	assign LC8951_RD = (READING & (M68K_ADDR[11:2] == 10'b0001_000000));	// FF0101, FF0103  // FES: declared above
+	assign LC8951_WR = (WRITING & (M68K_ADDR[11:2] == 10'b0001_000000));	// FF0101, FF0103  // FES: declared above
 	
 	// nAS used ?
 	wire TR_ZONE = (DMA_RUNNING ? (DMA_ADDR_OUT[23:20] == 4'hE) : (M68K_ADDR[23:20] == 4'hE)) & SYSTEM_CDx;
