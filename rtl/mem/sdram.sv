@@ -68,12 +68,6 @@ reg [15:0] dq_out;
 reg        dq_oe = 0;
 assign SDRAM_DQ = dq_oe ? dq_out : 16'hZZZZ;
 
-// FES: init is the PLL's lock, asynchronous to clk: two registers take it
-// into clk before the controller uses it (fes config/port-sdc/mister.neogeo.sdc
-// cuts the path into the first).
-reg [1:0] init_sync = 2'b11;
-always @(posedge clk) init_sync <= {init_sync[0], init};
-
 assign SDRAM_nCS  = chip;
 assign SDRAM_nRAS = command[2];
 assign SDRAM_nCAS = command[1];
@@ -275,7 +269,7 @@ always @(posedge clk) begin
 			end
 		endcase
 
-		if (init_sync[1]) begin // FES: synchronised
+		if (init) begin
 			state         <= STATE_STARTUP;
 			refresh_count <= startup_refresh_max - sdram_startup_cycles;
 		end
