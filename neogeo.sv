@@ -61,27 +61,18 @@ assign HDMI_FREEZE = 0;
 assign HDMI_BLACKOUT = 0;
 assign HDMI_BOB_DEINT = 0;
 
-wire [1:0] ar       = status[33:32];
-wire       vcrop_en = status[34];
-wire [3:0] vcopt    = status[38:35];
-reg        en216p;
-reg  [4:0] voff;
+// FES: FES scales and places the picture itself, so the core gives its
+// native picture and aspect ratio straight to the shell, with no video_freak
+// (crop and scale) or video_mixer (scandoubler, hq2x, gamma). Full screen is
+// a zero ratio, as upstream's.
+wire [1:0] ar = status[33:32];
+reg [12:0] arx, ary;
 always @(posedge CLK_VIDEO) begin
-	en216p <= ((HDMI_WIDTH == 1920) && (HDMI_HEIGHT == 1080) && !forced_scandoubler && !scale);
-	voff <= (vcopt < 6) ? {vcopt,1'b0} : ({vcopt,1'b0} - 5'd24);
+	arx <= (!ar) ? 13'd10 : 13'd0;
+	ary <= (!ar) ? 13'd7  : 13'd0;
 end
-
-wire vga_de;
-video_freak video_freak
-(
-	.*,
-	.VGA_DE_IN(vga_de),
-	.ARX((!ar) ? 12'd10 : (ar - 1'd1)),
-	.ARY((!ar) ? 12'd7  : 12'd0),
-	.CROP_SIZE((en216p & vcrop_en) ? 10'd216 : 10'd0),
-	.CROP_OFF(voff),
-	.SCALE(status[40:39])
-);
+assign VIDEO_ARX = arx;
+assign VIDEO_ARY = ary;
 
 // status bit definition:
 // 31       23       15       7
@@ -120,7 +111,7 @@ localparam CONF_STR = {
 	"NEOGEO;;",
 	"-;",
 	"FS1,*,Load ROM set;",
-	"S1,CUECHD,Load CD Image;",
+	// FES: no Neo Geo CD (its image streams through hps_ext, which the FES runtime does not serve)
 	"-;",
 	"H3OP,FM,ON,OFF;",
 	"H3OQ,ADPCMA,ON,OFF;",
@@ -145,10 +136,6 @@ localparam CONF_STR = {
 	"D4RC,Save Memory Card;",
 	"OO,Autosave,OFF,ON;",
 	"-;",
-	"O2,CD Type,CD,CDZ;",
-	"OTU,CD Speed,1x,2x,3x,4x;",
-	"OAB,CD Region,US,EU,JP,AS;",
-	"OF,CD lid,Closed,Opened;",
 	"H2-;",
 	"H2O7,[DIP] Settings,OFF,ON;",
 	"H2O8,[DIP] Freeplay,OFF,ON;",
@@ -157,12 +144,8 @@ localparam CONF_STR = {
 	"P1,Audio & Video;",
 	"P1-;",
 	"P1OG,Width,320px,304px;",
-	"P1o01,Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
-	"P1OIK,Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%,CRT 75%;",
+	"P1o01,Aspect ratio,Original,Full Screen;", // FES: no ARC, scandoubler, crop or scale options; FES places the picture
 	"P1-;",
-	"d5P1o2,Vertical Crop,Disabled,216p(5x);",
-	"d5P1o36,Crop Offset,0,2,4,8,10,12,-12,-10,-8,-6,-4,-2;",
-	"P1o78,Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer;",
 	"P1-;",
 	"P1O56,Stereo Mix,none,25%,50%,100%;",
 	"P1-;",
@@ -220,9 +203,10 @@ pll_cfg pll_cfg
 	.reconfig_from_pll(reconfig_from_pll)
 );
 
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg sys_mvs = 0, sys_mvs2 = 0;
+reg [2:0] cfg_state = 0;
 always @(posedge CLK_50M) begin
-	reg sys_mvs = 0, sys_mvs2 = 0;
-	reg [2:0] state = 0;
 	reg sys_mvs_r;
 
 	sys_mvs  <= SYSTEM_MVS;
@@ -230,13 +214,13 @@ always @(posedge CLK_50M) begin
 
 	cfg_write <= 0;
 	if(sys_mvs2 == sys_mvs && sys_mvs2 != sys_mvs_r) begin
-		state <= 1;
+		cfg_state <= 1;
 		sys_mvs_r <= sys_mvs2;
 	end
 
 	if(!cfg_waitrequest) begin
-		if(state) state<=state+1'd1;
-		case(state)
+		if(cfg_state) cfg_state<=cfg_state+1'd1;
+		case(cfg_state)
 			1: begin
 					cfg_address <= 0;
 					cfg_data <= 0;
@@ -260,9 +244,10 @@ reg [14:0] TRASH_ADDR;
 reg SYSTEM_TYPE, SYSTEM_CD_TYPE;
 
 reg nRESET_CORE;
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg got_rom_write = 0;
 always @(posedge CLK_48M) begin
 	reg rst_n;
-	reg got_rom_write = 0;
 
 	if (RESET) got_rom_write <= 0;
 	if (ioctl_download & ioctl_wr) got_rom_write <= 1;
@@ -279,17 +264,18 @@ always @(posedge CLK_48M) begin
 end
 
 reg osd_btn = 0;
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+integer osd_timeout = 0;
+reg     last_rst = 0;
 always @(posedge CLK_48M) begin
-	integer timeout = 0;
-	reg     last_rst = 0;
 
 	if (RESET) last_rst <= 0;
 	if (status[0]) last_rst <= 1;
 
 	if (last_rst & ~status[0]) begin
 		osd_btn <= 0;
-		if(timeout < 48000000) begin
-			timeout <= timeout + 1;
+		if(osd_timeout < 48000000) begin
+			osd_timeout <= osd_timeout + 1;
 			osd_btn <= 1;
 		end
 	end
@@ -330,7 +316,7 @@ wire        ioctl_download;
 wire  [7:0] ioctl_idx;
 
 wire SYSTEM_MVS = SYSTEM_TYPE & ~cd_en;
-wire SYSTEM_CDx = cd_en;
+wire SYSTEM_CDx = 1'b0; // FES: no Neo Geo CD yet (cd_en from the loader is ignored)
 wire SYSTEM_CDZ = SYSTEM_CDx & SYSTEM_CD_TYPE;
 
 wire [15:0] sdram_sz;
@@ -351,7 +337,7 @@ hps_io #(.CONF_STR(CONF_STR), .WIDE(1), .VDNUM(2)) hps_io
 	.ps2_key(ps2_key),
 
 	.status(status),				// status read (32 bits)
-	.status_menumask({status[22], 9'd0, en216p, bk_autosave | ~bk_pending, ~dbg_menu,~SYSTEM_MVS,1'b0,SYSTEM_CDx}),
+	.status_menumask({status[22], 9'd0, 1'b0 /* FES: was en216p, the 216p crop menu */, bk_autosave | ~bk_pending, ~dbg_menu,~SYSTEM_MVS,1'b0,SYSTEM_CDx}),
 
 	.RTC(rtc),
 	.sdram_sz(sdram_sz),
@@ -385,10 +371,11 @@ reg [7:0] ioctl_index;
 always @(posedge clk_sys) ioctl_index <= ioctl_idx;
 
 reg dbg_menu = 0;
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg enter = 0;
+reg esc = 0;
 always @(posedge clk_sys) begin
 	reg old_stb;
-	reg enter = 0;
-	reg esc = 0;
 	
 	old_stb <= ps2_key[10];
 	if(old_stb ^ ps2_key[10]) begin
@@ -575,8 +562,9 @@ always @(posedge clk_sys) begin
 	end
 end
 
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg old_downloading = 0;
 always @(posedge clk_sys) begin
-	reg old_downloading = 0;
 
 	old_downloading <= downloading;
 	if(~old_downloading & downloading) bk_ena <= 0;
@@ -594,11 +582,12 @@ wire bk_save    = status[12] | (bk_autosave & OSD_STATUS);
 reg  bk_loading = 0;
 reg  bk_state   = 0;
 
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg bk_old_downloading = 0;
+reg old_load = 0, old_save = 0, old_ack;
 always @(posedge clk_sys) begin
-	reg old_downloading = 0;
-	reg old_load = 0, old_save = 0, old_ack;
 
-	old_downloading <= downloading;
+	bk_old_downloading <= downloading;
 
 	old_load <= bk_load;
 	old_save <= bk_save;
@@ -615,7 +604,7 @@ always @(posedge clk_sys) begin
 			bk_wr  <= ~bk_load;
 		end
 		// always load backup so it will erase the memory if doesn't exist
-		if(old_downloading & ~downloading & bk_ena) begin
+		if(bk_old_downloading & ~downloading & bk_ena) begin
 			bk_state <= 1;
 			bk_loading <= 1;
 			bk_lba <= 0;
@@ -703,9 +692,10 @@ wire CDD_COMMAND_SEND;
 reg CDD_STATUS_LATCH;
 wire [1:0] cd_speed = status[30:29];
 
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg cd_out48_last = 1;
+reg cdd_send_old = 0;
 always @(posedge clk_sys) begin
-	reg cd_out48_last = 1;
-	reg cdd_send_old = 0;
 
 	CDD_STATUS_LATCH <= 0;
 	if (cd_out[48] != cd_out48_last)  begin
@@ -728,15 +718,16 @@ end
 
 //extend ioctl_wr for 16 cycles
 reg  ioctl_wr_x;
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg [3:0] ioctl_wr_cnt = 0;
 always @(posedge clk_sys) begin
-	reg [3:0] cnt = 0;
 
 	if (ioctl_wr) begin
-		cnt <= 4'd15;
+		ioctl_wr_cnt <= 4'd15;
 		ioctl_wr_x <= 1;
 	end
-	else if (cnt) begin
-		cnt <= cnt - 1'd1;
+	else if (ioctl_wr_cnt) begin
+		ioctl_wr_cnt <= ioctl_wr_cnt - 1'd1;
 	end
 	else begin
 		ioctl_wr_x <= 0;
@@ -1509,9 +1500,10 @@ neo_c1 C1(
 
 reg       use_sp = 0;
 reg [6:0] sp0 = 0, sp1 = 0;
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg latch_done = 0, ms_filtered = 0;
 always @(posedge clk_sys) begin
 	reg old_sp0, old_sp1, old_ms;
-	reg latch_done = 0, ms_filtered = 0;
 
 	old_sp0 <= spinner_0[8];
 	if(latch_done && (old_sp0 ^ spinner_0[8])) sp0 <= sp0 - spinner_0[6:0];
@@ -2060,10 +2052,8 @@ always @(posedge CLK_VIDEO) begin
 	end
 end
 
-assign VGA_SL = scale ? scale[1:0] - 1'd1 : 2'd0;
+assign VGA_SL = 2'd0; // FES: no scanline effect
 assign VGA_F1 = 0;
-
-wire [2:0] scale = status[20:18];
 
 wire [6:0] R6 = {1'b0, PAL_RAM_REG[11:8], PAL_RAM_REG[14], PAL_RAM_REG[11]} - PAL_RAM_REG[15];
 wire [6:0] G6 = {1'b0, PAL_RAM_REG[7:4],  PAL_RAM_REG[13], PAL_RAM_REG[7] } - PAL_RAM_REG[15];
@@ -2073,48 +2063,24 @@ wire [7:0] R8 = R6[6] ? 8'd0 : {R6[5:0],  R6[4:3]};
 wire [7:0] G8 = G6[6] ? 8'd0 : {G6[5:0],  G6[4:3]};
 wire [7:0] B8 = B6[6] ? 8'd0 : {B6[5:0],  B6[4:3]};
 
-wire [7:0] r,g,b;
-wire hs,vs,hblank,vblank;
-video_cleaner video_cleaner
-(
-	.clk_vid(CLK_VIDEO),
-	.ce_pix(ce_pix),
-
-	.R(~SHADOW ? R8 : {1'b0, R8[7:1]}),
-	.G(~SHADOW ? G8 : {1'b0, G8[7:1]}),
-	.B(~SHADOW ? B8 : {1'b0, B8[7:1]}),
-
-	.HSync(HSync),
-	.VSync(VSync),
-	.HBlank(HBlank[0]),
-	.VBlank(~nBNKB),
-
-	.VGA_R(r),
-	.VGA_G(g),
-	.VGA_B(b),
-	.VGA_VS(vs),
-	.VGA_HS(hs),
-	.HBlank_out(hblank),
-	.VBlank_out(vblank)
-);
-
-video_mixer #(.LINE_LENGTH(320), .HALF_DEPTH(0), .GAMMA(1)) video_mixer
-(
-	.*,
-	.scandoubler(scale || forced_scandoubler),
-	.hq2x(scale==1),
-	.freeze_sync(),
-
-	.VGA_DE(vga_de),
-	.R(r),
-	.G(g),
-	.B(b),
-
-	// Positive pulses.
-	.HSync(hs),
-	.VSync(vs),
-	.HBlank(hblank),
-	.VBlank(vblank)
-);
+// FES: the native picture, registered on its pixel enable, in place of
+// video_cleaner and video_mixer. ce_pix is a one-clock pulse on CLK_VIDEO, so
+// CE_PIXEL follows it a clock later with the word it marks.
+reg        vid_ce;
+reg  [7:0] vid_r, vid_g, vid_b;
+reg        vid_hs, vid_vs, vid_de;
+always @(posedge CLK_VIDEO) begin
+	vid_ce <= ce_pix;
+	if (ce_pix) begin
+		vid_r <= ~SHADOW ? R8 : {1'b0, R8[7:1]};
+		vid_g <= ~SHADOW ? G8 : {1'b0, G8[7:1]};
+		vid_b <= ~SHADOW ? B8 : {1'b0, B8[7:1]};
+		{vid_hs, vid_vs} <= {HSync, VSync};
+		vid_de <= ~(HBlank[0] | ~nBNKB);
+	end
+end
+assign CE_PIXEL = vid_ce;
+assign {VGA_R, VGA_G, VGA_B} = {vid_r, vid_g, vid_b};
+assign {VGA_HS, VGA_VS, VGA_DE} = {vid_hs, vid_vs, vid_de};
 
 endmodule

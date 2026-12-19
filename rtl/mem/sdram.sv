@@ -32,7 +32,7 @@ module sdram
 	input             init,        // reset to initialize RAM
 	input             clk,         // clock ~100MHz
 
-	inout  reg [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus
+	inout      [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus (FES: a net driven from dq_out; Quartus Pro drives no inout procedurally)
 	output reg [12:0] SDRAM_A,     // 13 bit multiplexed address bus
 	output            SDRAM_DQML,  // two byte masks
 	output            SDRAM_DQMH,  // 
@@ -62,6 +62,17 @@ module sdram
 	input             cpreq,
 	output reg        cpbusy
 );
+
+// FES: the registered write word and its enable, as upstream's SDRAM_DQ <= 'Z / d.
+reg [15:0] dq_out;
+reg        dq_oe = 0;
+assign SDRAM_DQ = dq_oe ? dq_out : 16'hZZZZ;
+
+// FES: init is the PLL's lock, asynchronous to clk: two registers take it
+// into clk before the controller uses it (fes config/port-sdc/mister.neogeo.sdc
+// cuts the path into the first).
+reg [1:0] init_sync = 2'b11;
+always @(posedge clk) init_sync <= {init_sync[0], init};
 
 assign SDRAM_nCS  = chip;
 assign SDRAM_nRAS = command[2];
@@ -109,6 +120,9 @@ localparam STATE_IDLE_5  = 10;
 localparam STATE_RFSH    = 11;
 
 
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg        old_cpreq = 0;
+reg  [3:0] state = STATE_STARTUP;
 always @(posedge clk) begin
 	reg [CAS_LATENCY:0] data_ready_delay;
 
@@ -116,8 +130,6 @@ always @(posedge clk) begin
 	reg [12:0] cas_addr;
 	reg [15:0] saved_data;
 	reg  [8:0] cpcnt;
-	reg        old_cpreq = 0;
-	reg  [3:0] state = STATE_STARTUP;
 	reg        refresh_old;
 
 	refresh_count <= refresh_count+1'b1;
@@ -126,7 +138,7 @@ always @(posedge clk) begin
 	if(data_ready_delay[0]) ready <= 1;
 
 	dout <= SDRAM_DQ;
-	SDRAM_DQ <= 'Z;
+	dq_oe <= 0; // FES
 
 	if(SDRAM_EN) begin
 		command <= CMD_NOP;
@@ -240,7 +252,7 @@ always @(posedge clk) begin
 				SDRAM_A       <= cas_addr;
 				if(saved_wr) begin
 					command    <= CMD_WRITE;
-					SDRAM_DQ   <= saved_data;
+					dq_out     <= saved_data; dq_oe <= 1; // FES
 					ready      <= 1;
 				end
 				else begin
@@ -255,7 +267,7 @@ always @(posedge clk) begin
 				cas_addr[8:0] <= cas_addr[8:0] + 1'd1;
 				cpcnt         <= cpcnt - 1'd1;
 				command       <= CMD_WRITE;
-				SDRAM_DQ      <= cpdin;
+				dq_out        <= cpdin; dq_oe <= 1; // FES
 				if(!cpcnt) begin
 					state      <= STATE_IDLE_4;
 					cprd       <= 0;
@@ -263,7 +275,7 @@ always @(posedge clk) begin
 			end
 		endcase
 
-		if (init) begin
+		if (init_sync[1]) begin // FES: synchronised
 			state         <= STATE_STARTUP;
 			refresh_count <= startup_refresh_max - sdram_startup_cycles;
 		end
