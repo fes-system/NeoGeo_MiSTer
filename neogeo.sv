@@ -81,6 +81,7 @@ reg use_sp = 0;
 reg [6:0] sp1 = 0;
 wire sdr2_cprd;
 wire sdr2_cpbusy;
+wire dl_wait;
 
 assign ADC_BUS  = 'Z;
 assign USER_OUT = '1;
@@ -388,7 +389,7 @@ hps_io #(.CONF_STR(CONF_STR), .WIDE(1), .VDNUM(2)) hps_io
 	.ioctl_dout(ioctl_dout),
 	.ioctl_download(ioctl_download),
 	.ioctl_index(ioctl_idx),
-	.ioctl_wait((ddr_loading & ddram_wait) | memcp_wait),
+	.ioctl_wait((ddr_loading & ddram_wait) | memcp_wait | dl_wait), // FES: dl_wait
 
 	.sd_lba(sd_lba),
 	.sd_rd(sd_rd),
@@ -1114,6 +1115,22 @@ assign sdr2_en = 0;
 
 assign sdram_dout  = sdr_pri_sel ? sdram1_dout : sdram2_dout;
 assign sdram_ready = sdram2_ready & sdram1_ready;
+
+// FES: a direct ROM download writes SDRAM with no handshake: sdram_mux takes
+// each word as it comes, and a word that arrives during the previous write
+// replaces it. Upstream's SPI link was always slower than the write; the FES
+// link is not, so each word waits until its write has finished. The word
+// reaches sdram_mux as DL_WR three clk_sys clocks after ioctl_wr, and
+// SDRAM_WR then stays high until the controller takes it (sdram_ready low
+// until it is done), so after four clocks busy covers this word's write.
+reg  [2:0] dl_count = 0;
+wire       dl_busy = SDRAM_WR | ~sdram_ready;
+always @(posedge clk_sys) begin
+	if (ioctl_download & ioctl_en & ioctl_wr) dl_count <= 3'd4;
+	else if (dl_count > 3'd1) dl_count <= dl_count - 3'd1;
+	else if (dl_count == 3'd1 && ~dl_busy) dl_count <= 3'd0;
+end
+assign dl_wait = |dl_count;
 
 wire [2:0] P1_OUT, P2_OUT;
 
