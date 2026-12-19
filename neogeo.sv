@@ -41,6 +41,44 @@ module emu
 	`include "sys/emu_ports.vh"
 );
 
+// FES: Quartus Pro keeps a net or variable used before its declaration as an implicit net
+// and drops the declaration's assignment (Warning 16746), so these are declared first.
+wire nDTACK_ADJ;
+reg ADPCMA_RD_WAIT;
+wire [35:0] EXT_BUS;
+wire FIX_EN;
+wire IACK;
+wire [18:11] MA;
+wire [23:0] P2ROM_ADDR;
+reg RFSH;
+wire SPR_EN;
+wire bk_autosave;
+reg bk_pending = 0;
+reg dbg_menu = 0;
+wire [26:0] ddr_cpaddr;
+wire ddr_cpbusy;
+wire [63:0] ddr_cpdout;
+reg ddr_cpreq;
+wire ddr_cpwr;
+wire ddr_loading;
+reg ddram_wait = 0;
+wire [11:0] memcard_addr;
+wire memcard_wr;
+wire memcp_wait;
+wire [7:0] ms_btn;
+wire [7:0] ms_pos;
+wire nSYSTEM_G;
+wire [63:0] reconfig_from_pll;
+wire [63:0] reconfig_to_pll;
+wire sdr1_cpbusy;
+wire sdr1_cprd;
+wire [15:0] sdr_cpdin;
+reg sdr_cpreq;
+wire sdr_pri_sel;
+reg [6:0] sp0 = 0;
+wire use_mouse;
+reg use_sp = 0;
+
 assign ADC_BUS  = 'Z;
 assign USER_OUT = '1;
 assign {UART_RTS, UART_TXD, UART_DTR} = 0;
@@ -183,8 +221,6 @@ always @(posedge CLK_48M) begin
 	CLK_EN_24M_P <= CLK_EN_24M_N;
 end
 
-wire [63:0] reconfig_to_pll;
-wire [63:0] reconfig_from_pll;
 wire        cfg_waitrequest;
 reg         cfg_write;
 reg   [5:0] cfg_address;
@@ -371,7 +407,6 @@ hps_io #(.CONF_STR(CONF_STR), .WIDE(1), .VDNUM(2)) hps_io
 reg [7:0] ioctl_index;
 always @(posedge clk_sys) ioctl_index <= ioctl_idx;
 
-reg dbg_menu = 0;
 // FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
 reg enter = 0;
 reg esc = 0;
@@ -545,10 +580,9 @@ assign sd_lba[1]      = 0;
 wire downloading = status[0];
 reg bk_rd, bk_wr;
 reg bk_ena = 0;
-reg bk_pending = 0;
 reg [31:0] bk_lba;
 
-wire bk_autosave = status[24];
+assign bk_autosave = status[24];  // FES: declared above
 // Memory write flag for backup memory & memory card
 // (~nBWL | ~nBWU) : [AES] Unibios (set to MVS) softdip settings, [MVS] cab settings, dates, timer, high scores, saves, & bookkeeeping
 // CARD_WE         : [AES/MVS] game saves and high scores
@@ -671,7 +705,6 @@ wire [15:0] CD_AUDIO_L, CD_AUDIO_R;
 reg [48:0] cd_in;
 wire [48:0] cd_out;
 
-wire [35:0] EXT_BUS;
 
 wire CD_DATA_WR_READY, CDDA_WR_READY;
 
@@ -1066,10 +1099,10 @@ sdram ram2(
 	.cpbusy(sdr2_cpbusy)
 );
 
-wire sdr_pri_sel = (~sdram_addr[26] | sdr_pri_128_64[1]) & (~sdram_addr[25] | sdr_pri_128_64[0]);
+assign sdr_pri_sel = (~sdram_addr[26] | sdr_pri_128_64[1]) & (~sdram_addr[25] | sdr_pri_128_64[0]);  // FES: declared above
 assign sdr2_en   = SDRAM2_EN;
 `else
-wire   sdr_pri_sel = 1;
+assign sdr_pri_sel = 1;  // FES: declared above
 assign sdram2_dout = '0;
 assign sdram2_ready = 1;
 assign sdr2_cprd = 0;
@@ -1120,7 +1153,7 @@ wire [1:0] IPL_OUT = ~SYSTEM_CDx ? { IPL1,IPL0 } : CD_IPL;
 
 // Because of the SDRAM latency, nDTACK is handled differently for ROM zones
 // If the address is in a ROM zone, PROM_DATA_READY is used to extend the normal nDTACK output by NEO-C1
-wire nDTACK_ADJ = ~&{nSROMOE, nROMOE, nPORTOE, ~CD_EXT_RD, ~CD_TR_RD_FIX, ~CD_TR_RD_SPR} ? ~PROM_DATA_READY | nDTACK
+assign nDTACK_ADJ = /* FES: declared above */ ~&{nSROMOE, nROMOE, nPORTOE, ~CD_EXT_RD, ~CD_TR_RD_FIX, ~CD_TR_RD_SPR} ? ~PROM_DATA_READY | nDTACK
                     : (CD_TR_WR_PCM) ? ~ddram_dtack | nDTACK
                     : (CD_TR_RD_PCM) ? ~ADPCMA_RD_DTACK | nDTACK
                     : nDTACK;
@@ -1140,7 +1173,7 @@ cpu_68k M68KCPU(
 	.SYSTEM_CDx(SYSTEM_CDx)
 );
 
-wire IACK = &{FC2, FC1, FC0};
+assign IACK = &{FC2, FC1, FC0};  // FES: declared above
 
 // FX68K doesn't like byte masking with Z's, replace with 0's:
 assign M68K_DATA_BYTE_MASK = (~|{nLDS, nUDS}) ? M68K_DATA :
@@ -1193,7 +1226,7 @@ dpram #(15) WRAMU(
 );
 
 wire [23:0] P2ROM_ADDR_PVC, P2ROM_ADDR_SMA;
-wire [23:0] P2ROM_ADDR = cart_pchip ? (P2ROM_ADDR_PVC | P2ROM_ADDR_SMA) : {P_BANK, M68K_ADDR[19:1], 1'b0};
+assign P2ROM_ADDR = cart_pchip ? (P2ROM_ADDR_PVC | P2ROM_ADDR_SMA) : {P_BANK, M68K_ADDR[19:1], 1'b0};  // FES: declared above
 
 neo_pvc neo_pvc
 (
@@ -1272,9 +1305,9 @@ assign M68K_DATA[15:8] = nWRU ? 8'bzzzzzzzz : SYSTEM_CDx ? PROM_DATA[15:8] : WRA
 
 wire save_wr    =  sd_buff_wr & bk_ack;
 wire sram_wr    = ~bk_lba[7] & save_wr; // 000000~00FFFF
-wire memcard_wr =  bk_lba[7] & save_wr; // 010000-011FFF
+assign memcard_wr = bk_lba[7] & save_wr; // 010000-011FFF  // FES: declared above
 wire [14:0] sram_addr    = {bk_lba[6:0], sd_buff_addr}; //64KB
-wire [11:0] memcard_addr = {bk_lba[3:0], sd_buff_addr}; //8KB
+assign memcard_addr = {bk_lba[3:0], sd_buff_addr}; //8KB  // FES: declared above
 
 // Backup RAM
 wire nBWL = nSRAMWEL | nSRAMWEN_G;
@@ -1417,7 +1450,7 @@ syslatch SL(
 );
 
 wire nSRAMWEN_G = SYSTEM_MVS ? nSRAMWEN : 1'b1;	// nSRAMWEN is only for MVS
-wire nSYSTEM_G = SYSTEM_MVS ? nSYSTEM : 1'b1;	// nSYSTEM is only for MVS
+assign nSYSTEM_G = SYSTEM_MVS ? nSYSTEM : 1'b1;	// nSYSTEM is only for MVS  // FES: declared above
 
 neo_e0 E0(
 	.M68K_ADDR(M68K_ADDR[23:1]),
@@ -1499,8 +1532,7 @@ neo_c1 C1(
 	.SYSTEM_TYPE({SYSTEM_CDx, SYSTEM_MVS})
 );
 
-reg       use_sp = 0;
-reg [6:0] sp0 = 0, sp1 = 0;
+reg [6:0] sp1 = 0;
 // FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
 reg latch_done = 0, ms_filtered = 0;
 always @(posedge clk_sys) begin
@@ -1530,12 +1562,12 @@ always @(posedge clk_sys) begin
 	end
 end
 
-wire       use_mouse = &status[42:41];
+assign use_mouse = &status[42:41];  // FES: declared above
 
 reg        ms_xy;
 reg  [7:0] ms_x, ms_y;
-wire [7:0] ms_pos = ms_xy ? ms_y : ms_x;
-wire [7:0] ms_btn = {2'b00, ps2_mouse[1:0], 4'b0000};
+assign ms_pos = ms_xy ? ms_y : ms_x;  // FES: declared above
+assign ms_btn = {2'b00, ps2_mouse[1:0], 4'b0000};  // FES: declared above
 
 always @(posedge clk_sys) begin
 	reg old_ms;
@@ -1590,7 +1622,6 @@ spram #(15,16) USV(
 	.q(SLOW_VRAM_DATA_IN)
 );
 
-wire [18:11] MA;
 wire [7:0] Z80_RAM_DATA;
 
 // 2KB Z80 work RAM (Cart)
@@ -1654,8 +1685,7 @@ reg adpcm_wr, adpcm_rd;
 reg old_download, old_reset, old_CD_TR_WR_PCM;
 wire adpcm_wrack, adpcm_rdack;
 
-wire ddr_loading = ioctl_download & (((ioctl_index >= INDEX_VROMS) & (ioctl_index < INDEX_CROMS)) | (ioctl_index == INDEX_M1ROM));
-reg ddram_wait = 0;
+assign ddr_loading = ioctl_download & (((ioctl_index >= INDEX_VROMS) & (ioctl_index < INDEX_CROMS)) | (ioctl_index == INDEX_M1ROM));  // FES: declared above
 reg ddram_dtack;
 
 // Copied from Genesis_MiSTer/Genesis.sv
@@ -1740,7 +1770,7 @@ wire ADPCMA_DATA_READY = ~((ADPCMA_READ_REQ ^ ADPCMA_READ_ACK) & (ADPCMA_ACK_COU
 wire ADPCMB_DATA_READY = ~((ADPCMB_READ_REQ ^ ADPCMB_READ_ACK) & (ADPCMB_ACK_COUNTER == 11'd0));
 
 reg OLD_CD_TR_RD_PCM;
-reg ADPCMA_RD_DTACK, ADPCMA_RD_WAIT;
+reg ADPCMA_RD_DTACK;
 always @(posedge ddr_clk) begin
 	reg [1:0] ADPCMA_OE_SR;
 	reg [1:0] ADPCMB_OE_SR;
@@ -1829,18 +1859,12 @@ ddram DDRAM(
 	.cpbusy(ddr_cpbusy)
 );
 
-wire [26:0] ddr_cpaddr = cur_off;
-wire [63:0] ddr_cpdout;
-wire        ddr_cpwr;
-wire        ddr_cpbusy;
-reg         ddr_cpreq;
+assign ddr_cpaddr = cur_off;  // FES: declared above
 wire [26:0] sdr_cpaddr = cp_addr + cur_off;
-wire [15:0] sdr_cpdin;
-wire        sdr1_cprd, sdr2_cprd;
+wire sdr2_cprd;
 wire        sdr_cprd = sdr1_cprd | sdr2_cprd;
-wire        sdr1_cpbusy, sdr2_cpbusy;
+wire sdr2_cpbusy;
 wire        sdr_cpbusy = sdr1_cpbusy | sdr2_cpbusy;
-reg         sdr_cpreq;
 
 cpram cpram
 (
@@ -1876,7 +1900,7 @@ wire [26:0] cp_offset =
 
 reg memcp_req = 0;
 reg memcp_ack = 0;
-wire memcp_wait = (memcp_req != memcp_ack);
+assign memcp_wait = (memcp_req != memcp_ack);  // FES: declared above
 
 always @(posedge clk_sys) begin
 	if(ioctl_download && ioctl_index == INDEX_MEMCP) begin
@@ -1963,8 +1987,8 @@ wire [16:0] snd_mix_r = $signed(snd_right) + $signed(CD_AUDIO_R);
  
 // For Neo CD only
 wire VIDEO_EN = SYSTEM_CDx ? CD_VIDEO_EN : 1'b1;
-wire FIX_EN = SYSTEM_CDx ? CD_FIX_EN : 1'b1;
-wire SPR_EN = SYSTEM_CDx ? CD_SPR_EN : 1'b1;
+assign FIX_EN = SYSTEM_CDx ? CD_FIX_EN : 1'b1;  // FES: declared above
+assign SPR_EN = SYSTEM_CDx ? CD_SPR_EN : 1'b1;  // FES: declared above
 wire DOTA_GATED = SPR_EN & DOTA;
 wire DOTB_GATED = SPR_EN & DOTB;
 wire HSync; //,VSync;
@@ -2059,7 +2083,6 @@ end
 
 //Re-create VSync as original one is barely equals to VBlank
 reg VSync;
-reg RFSH;
 always @(posedge CLK_VIDEO) begin
 	reg       old_hs;
 	reg       old_vbl;

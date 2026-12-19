@@ -39,6 +39,10 @@ module lspc_timer_sync(
 	input BNKB,
 	output D46A_OUT
 );
+
+// FES: Quartus Pro keeps a net or variable used before its declaration as an implicit net
+// and drops the declaration's assignment (Warning 16746), so these are declared first.
+wire E14A_OUT;
 	
 	wire [15:0] REG_TIMERHIGH;
 	wire [15:0] REG_TIMERLOW;
@@ -118,7 +122,7 @@ module lspc_timer_sync(
 			{E20_Q, E20_nQ} <= {E10_Q, ~E10_Q};
 			E32_nQ <= ~E20_Q;
 		end
-	wire E14A_OUT = ~&{E20_nQ, E32_nQ};
+	assign E14A_OUT = ~&{E20_nQ, E32_nQ};  // FES: declared above
 	wire RELOAD_MODE0 = ~|{E32_nQ, ~TIMER_MODE[0], E20_Q};
 
 	// Mode 1 reload pulse gen
