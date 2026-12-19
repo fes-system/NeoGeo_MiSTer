@@ -62,7 +62,7 @@ module ddram
 	output reg[63:0] cpdout,
 	output reg       cpwr,
 	input            cpreq,
-	output           cpbusy
+	output reg       cpbusy // FES: a variable, as Quartus Pro assigns only variables procedurally
 );
 
 assign DDRAM_BURSTCNT = ram_burst;
