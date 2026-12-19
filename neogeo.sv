@@ -626,7 +626,7 @@ always @(posedge clk_sys) begin
 	end
 end
 
-wire [1:0] CD_REGION;
+reg  [1:0] CD_REGION; // FES: a variable, as Quartus Pro assigns only variables procedurally
 always @(status[11:10])
 begin
 	// CD Region code remap:
