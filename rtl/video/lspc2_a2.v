@@ -85,6 +85,14 @@ module lspc2_a2_sync(
 	output [15:0] LO_ROM_ADDR
 );
 
+// FES: Quartus Pro keeps a net or variable used before its declaration as an implicit net
+// and drops the declaration's assignment (Warning 16746), so these are declared first.
+wire D112B_OUT;
+wire WR_VRAM_ADDR;
+wire nCPU_WR_LOW;
+wire nCPU_WR_HIGH;
+wire WR_VRAM_RW;
+
 	wire [8:0] PIXELC;
 	wire [3:0] PIXEL_HPLUS;
 	wire [8:0] RASTERC;
@@ -245,7 +253,7 @@ module lspc2_a2_sync(
 	// nCPU_WR_HIGH and nCPU_WR_LOW are "write done" pulses for both VRAM zones
 	// Happens when write is done or write to REG_VRAMADDR
 	wire O108B_OUT = ~&{nCPU_WR_HIGH, nCPU_WR_LOW};
-	wire D112B_OUT = ~|{~WR_VRAM_ADDR, O108B_OUT};
+	assign D112B_OUT = ~|{~WR_VRAM_ADDR, O108B_OUT};  // FES: declared above
 	
 	// CPU read data output. Outputs are not enabled all at once, this is strange.
 	// Transient current spike reduction ?
@@ -535,7 +543,9 @@ module lspc2_a2_sync(
 	assign CHG = CHG_r;
 	
 	// SS1/2 outputs, periodic
-	wire nFLIP, nCHG_D = ~CHG_D, R15_QD;
+	// FES: Quartus Pro refuses a declaration list that mixes initialised and plain names (17154)
+	wire nFLIP, R15_QD;
+	wire nCHG_D = ~CHG_D;
 	reg S48_nQ;
 	
 	// Latch nFLIP at pixel 264 (O62_Q). That will make the line buffers switch at pixel 267.
@@ -696,7 +706,7 @@ module lspc2_a2_sync(
 	// R222A
 	assign SPR_CONTINUOUS = &{SPR_SIZE0, SPR_SIZE5, SPR_Y_SHRINK[8]};
 	
-	wire WR_VRAM_ADDR, WR_VRAM_RW, WR_TIMER_HIGH, WR_TIMER_LOW, WR_IRQ_ACK, TIMER_IRQ_EN, AA_DISABLE, TIMER_STOP, nVRAM_WRITE_REQ;
+	wire WR_TIMER_HIGH, WR_TIMER_LOW, WR_IRQ_ACK, TIMER_IRQ_EN, AA_DISABLE, TIMER_STOP, nVRAM_WRITE_REQ;
 	lspc_regs_sync REGS_SYNC(CLK, RESET, nRESETP, M68K_ADDR, M68K_DATA, LSPOE, LSPWE, VMODE, RASTERC, AA_COUNT, VRAM_LOW_READ,
 					VRAM_HIGH_READ, WR_VRAM_ADDR, WR_VRAM_RW, WR_TIMER_HIGH, WR_TIMER_LOW, WR_IRQ_ACK, REG_VRAMADDR,
 					REG_VRAMMOD, REG_VRAMRW, REG_LSPCMODE, CPU_DATA_OUT, AA_SPEED,	TIMER_MODE,	TIMER_IRQ_EN,
@@ -720,7 +730,7 @@ module lspc2_a2_sync(
 	lspc2_clk_sync LSPCCLK_SYNC(CLK, CLK_EN_24M_P, CLK_EN_24M_N, nRESETP, CLK_24MB, LSPC_12M, LSPC_8M, LSPC_6M, LSPC_4M, LSPC_3M, LSPC_1_5M, Q53_CO,
 							LSPC_EN_12M_P, LSPC_EN_12M_N, LSPC_EN_6M_P, LSPC_EN_6M_N, LSPC_EN_3M, LSPC_EN_1_5M_P, LSPC_EN_1_5M_N, LSPC_EN_4M_P, LSPC_EN_4M_N);
 	
-	wire SPR_TILE_VFLIP, SPR_TILE_HFLIP, SPR_AA_3, SPR_AA_2, nCPU_WR_LOW, R91_nQ, T160A_OUT, T160B_OUT, CLK_ACTIVE_RD_EN;
+	wire SPR_TILE_VFLIP, SPR_TILE_HFLIP, SPR_AA_3, SPR_AA_2, R91_nQ, T160A_OUT, T160B_OUT, CLK_ACTIVE_RD_EN;
 	wire ACTIVE_RD_PRE8;
 	wire PIXEL_H8_RISE = LSPC_EN_6M_N && PIXELC[3:0] == 4'b0111;
 	slow_cycle_sync SCY_SYNC(CLK, CLK_EN_24M_P, LSPC_12M, LSPC_EN_12M_N, LSPC_EN_12M_P, LSPC_6M, LSPC_EN_6M_N, LSPC_3M, LSPC_EN_1_5M_N,
@@ -732,7 +742,7 @@ module lspc2_a2_sync(
 							CLK_SPR_ATTR_EN, SPRITEMAP_ADDR_MSB, CLK_SPR_TILE_EN, P222A_OUT_RISE, ~P201_Q[1],
 							SVRAM_ADDR, SVRAM_DATA_IN, SVRAM_DATA_OUT, BOE, BWE, FIXMAP_ADDR, SPRMAP_ADDR, VRAM_CYCLE);
 	
-	wire nCPU_WR_HIGH, R91_Q, SPR_SIZE0, SPR_SIZE5, O159_QB;
+	wire R91_Q, SPR_SIZE0, SPR_SIZE5, O159_QB;
 
 	fast_cycle_sync FCY_SYNC(CLK, CLK_24M, CLK_EN_24M_P, CLK_EN_24M_N, LSPC_EN_12M_P, LSPC_EN_6M_P, LSPC_EN_3M, LSPC_1_5M, nRESETP, nVRAM_WRITE_REQ,
 							VRAM_ADDR, VRAM_WRITE, REG_VRAMADDR[15], FLIP, nFLIP,

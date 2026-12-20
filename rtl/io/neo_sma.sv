@@ -213,13 +213,14 @@ always @(posedge CLK_48M) begin
 end
 
 reg [15:0] rng = 0;
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg rng_rst = 0;
 always @(posedge CLK_48M) begin
-	reg rst = 0;
-	if(~nRESET) rst = 1;
+	if(~nRESET) rng_rst = 1;
 	else if (~nPORTOE & nPORTOE_d) begin
-		if(rst) rng <= 'h2345;
+		if(rng_rst) rng <= 'h2345;
 		else rng <= {rng[14:0], rng[2] ^ rng[3] ^ rng[5] ^ rng[6] ^ rng[7] ^ rng[11] ^ rng[12] ^ rng[15]};
-		rst <= 0;
+		rng_rst <= 0;
 	end
 end
 

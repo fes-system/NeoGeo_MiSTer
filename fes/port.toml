@@ -12,7 +12,7 @@ standing = "experimental"
 upstream_repo = "https://github.com/MiSTer-devel/NeoGeo_MiSTer"
 mirror_branch = "master"
 credits = ["Furrtek (the original Neo Geo core)", "Sorgelig, paulb-nl and the MiSTer-devel contributors", "Jorge Cwik (FX68K)", "Jose Tejada (jt12, jt49)"]
-interfaces = [{ id = "fes.mister-shell", major = 1, minor = 0 }]
+interfaces = [{ id = "fes.mister-shell", major = 1, minor = 4 }]
 
 [media_profile]
 extensions = [".neo"]

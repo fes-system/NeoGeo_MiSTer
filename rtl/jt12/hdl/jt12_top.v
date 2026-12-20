@@ -73,6 +73,10 @@ module jt12_top (
     output          [ 7:0] debug_view
 );
 
+// FES: Quartus Pro keeps a net or variable used before its declaration as an implicit net
+// and drops the declaration's assignment (Warning 16746), so these are declared first.
+wire [13:0] op_result_hd;
+
 // parameters to select the features for each chip type
 // defaults to YM2612
 parameter use_lfo=1, use_ssg=0, num_ch=6, use_pcm=1;
@@ -510,7 +514,6 @@ endgenerate
 `endif
 
 wire    [ 8:0]  op_result;
-wire    [13:0]  op_result_hd;
 `ifndef NOFM
 
 jt12_pg #(.num_ch(num_ch)) u_pg(

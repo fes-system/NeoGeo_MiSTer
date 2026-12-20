@@ -32,7 +32,7 @@ module sdram
 	input             init,        // reset to initialize RAM
 	input             clk,         // clock ~100MHz
 
-	inout  reg [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus
+	inout      [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus (FES: a net driven from dq_out; Quartus Pro drives no inout procedurally)
 	output reg [12:0] SDRAM_A,     // 13 bit multiplexed address bus
 	output            SDRAM_DQML,  // two byte masks
 	output            SDRAM_DQMH,  // 
@@ -63,6 +63,11 @@ module sdram
 	output reg        cpbusy
 );
 
+// FES: the registered write word and its enable, as upstream's SDRAM_DQ <= 'Z / d.
+reg [15:0] dq_out;
+reg        dq_oe = 0;
+assign SDRAM_DQ = dq_oe ? dq_out : 16'hZZZZ;
+
 assign SDRAM_nCS  = chip;
 assign SDRAM_nRAS = command[2];
 assign SDRAM_nCAS = command[1];
@@ -73,7 +78,7 @@ assign {SDRAM_DQMH,SDRAM_DQML} = SDRAM_A[12:11];
 localparam BURST_LENGTH        = 4;
 localparam BURST_CODE          = (BURST_LENGTH == 8) ? 3'b011 : (BURST_LENGTH == 4) ? 3'b010 : (BURST_LENGTH == 2) ? 3'b001 : 3'b000;  // 000=1, 001=2, 010=4, 011=8
 localparam ACCESS_TYPE         = 1'b0;     // 0=sequential, 1=interleaved
-localparam CAS_LATENCY         = 3'd2;     // 2 for < 100MHz, 3 for >100MHz
+localparam CAS_LATENCY         = 3'd3;     // FES: 3. The DE25's IS42VM16320G-6 has tAC 8 ns at CAS 2, which leaves no read window at 96 MHz; at CAS 3 (tAC 5.5 ns) it does. Every user waits on ready, so CAS 3 adds one clock of read latency and no loss of throughput
 localparam OP_MODE             = 2'b00;    // only 00 (standard operation) allowed
 localparam NO_WRITE_BURST      = 1'b1;     // 0= write burst enabled, 1=only single access write
 localparam MODE                = {3'b000, NO_WRITE_BURST, OP_MODE, CAS_LATENCY, ACCESS_TYPE, BURST_CODE};
@@ -109,6 +114,9 @@ localparam STATE_IDLE_5  = 10;
 localparam STATE_RFSH    = 11;
 
 
+// FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
+reg        old_cpreq = 0;
+reg  [3:0] state = STATE_STARTUP;
 always @(posedge clk) begin
 	reg [CAS_LATENCY:0] data_ready_delay;
 
@@ -116,8 +124,6 @@ always @(posedge clk) begin
 	reg [12:0] cas_addr;
 	reg [15:0] saved_data;
 	reg  [8:0] cpcnt;
-	reg        old_cpreq = 0;
-	reg  [3:0] state = STATE_STARTUP;
 	reg        refresh_old;
 
 	refresh_count <= refresh_count+1'b1;
@@ -126,7 +132,7 @@ always @(posedge clk) begin
 	if(data_ready_delay[0]) ready <= 1;
 
 	dout <= SDRAM_DQ;
-	SDRAM_DQ <= 'Z;
+	dq_oe <= 0; // FES
 
 	if(SDRAM_EN) begin
 		command <= CMD_NOP;
@@ -240,7 +246,7 @@ always @(posedge clk) begin
 				SDRAM_A       <= cas_addr;
 				if(saved_wr) begin
 					command    <= CMD_WRITE;
-					SDRAM_DQ   <= saved_data;
+					dq_out     <= saved_data; dq_oe <= 1; // FES
 					ready      <= 1;
 				end
 				else begin
@@ -255,7 +261,7 @@ always @(posedge clk) begin
 				cas_addr[8:0] <= cas_addr[8:0] + 1'd1;
 				cpcnt         <= cpcnt - 1'd1;
 				command       <= CMD_WRITE;
-				SDRAM_DQ      <= cpdin;
+				dq_out        <= cpdin; dq_oe <= 1; // FES
 				if(!cpcnt) begin
 					state      <= STATE_IDLE_4;
 					cprd       <= 0;
