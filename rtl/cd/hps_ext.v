@@ -47,10 +47,11 @@ reg [15:0] io_dout;
 reg        dout_en = 0;
 reg  [9:0] byte_cnt;
 
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+reg  [7:0] cd_req = 0;
+reg        old_cd = 0;
 always@(posedge clk_sys) begin
 	reg [15:0] cmd;
-	reg  [7:0] cd_req = 0;
-	reg        old_cd = 0;
 	reg  [1:0] get_cmd;
 	reg        send_data_type;
 
