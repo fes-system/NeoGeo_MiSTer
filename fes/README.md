@@ -10,9 +10,10 @@ an upstream file is marked `FES:` with its reason.
 - Video: the core feeds the shell its native pixels (CE_PIXEL, RGB, sync,
   DE) and aspect ratio. MiSTer's scaler, scandoubler and video effects are
   not built, and the menu options that only drove them are gone.
-- Memory: SDRAM through the shell's single 64 MiB chip; DDRAM (V ROMs, M1,
-  memory-card and save areas) through the shell's DDRAM window
-  (fes.mister-shell 1.4). Games larger than one chip's 64 MiB are refused.
+- Memory: SDRAM on both of the board's 64 MiB chips (fes.mister-shell 1.7);
+  DDRAM (V ROMs, M1, memory-card and save areas) through the shell's DDRAM
+  window (fes.mister-shell 1.4). Games whose program and sprites
+  need more than the two chips' 128 MiB are refused.
 - SDRAM read: the words come through the shell's `fes_sdram_capture`, in the DQ
   pins' own registers, on a third PLL output 7.6 ns after `CLK_96M`
   (`fes/sdram.toml`). A register in the fabric took them 2.4 ns earlier, with
