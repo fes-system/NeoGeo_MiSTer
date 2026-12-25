@@ -21,6 +21,11 @@ an upstream file is marked `FES:` with its reason.
   takes each word on the same edge, so the core sees no change. The start-up
   also loads the extended mode register of the DE25's chips (full drive
   strength), as their data sheet's start-up sequence does.
+- SDRAM rows and refresh: each chip gets the 80 ns it needs after a refresh, a
+  single write closes its row with a PRECHARGE of its own, and every `PCK1` in
+  the vertical blank makes a refresh, 3,552 a frame. Upstream took every second
+  one, too few for the 8192 that the chips want in 64 ms. `sdram_mux` times
+  them so that the 68000 never waits for one.
 - Quartus Pro and Agilex 5: initial values at module scope, declarations
   before use, split mixed declarations, nets for ports driven by instances,
   VHDL package order, six .v files compiled as SystemVerilog, and dpram on

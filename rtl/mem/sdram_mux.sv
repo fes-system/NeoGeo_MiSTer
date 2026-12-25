@@ -131,6 +131,7 @@ module sdram_mux(
 		reg nAS_PREV;
 		reg old_ready;
 		reg [8:0] refresh_cnt;
+		reg [5:0] rfsh_due; // FES
 		reg [1:0] cr_shift;
 
 		if(DL_WR & DL_EN) begin
@@ -173,6 +174,7 @@ module sdram_mux(
 			M68K_RD_RUN <= 0;
 			CD_TR_RUN   <= 0;
 			RFSH_REQ    <= 0;
+			rfsh_due    <= 0; // FES
 
 			if(!refresh_cnt) SDRAM_RFSH <= ~SDRAM_RFSH;
 
@@ -205,7 +207,15 @@ module sdram_mux(
 			// regardless of the S2H1 signal
 			if (REQ_SROM_RD) SROM_RD_REQ <= 1;
 
-			if (REQ_RFSH) RFSH_REQ <= 1;
+			// FES: the chips want 8192 refreshes in 64 ms, about 2,150 a frame. Upstream
+			// made one at every second PCK1 of the window, 1,776 a frame at most, and left
+			// out those that met a read of the 68000. Here every PCK1 asks for one, and it
+			// waits until the controller is free. It is due six clocks after PCK1, in the
+			// clock in which the 68000 may ask for a word (it can do so in one clock of
+			// eight). A read goes first and the refresh behind it; without a read the
+			// refresh is over soon enough for the next one. So it adds no wait state.
+			rfsh_due <= {rfsh_due[4:0], REQ_RFSH};
+			if (rfsh_due[5]) RFSH_REQ <= 1;
 
 			if (SDRAM_READY & ~SDRAM_RD & ~SDRAM_WR) begin
 
@@ -289,7 +299,7 @@ module sdram_mux(
 					SDRAM_DIN      <= DMA_RUNNING ? (CD_LDS_ONLY_WR ? {DMA_DATA_OUT[7:0],DMA_DATA_OUT[7:0]} : DMA_DATA_OUT) :
 															  (CD_LDS_ONLY_WR ? {M68K_DATA[7:0],   M68K_DATA[7:0]}    : M68K_DATA);
 				end
-				else if(REQ_RFSH & RFSH_REQ) begin
+				else if(rfsh_due[5] | RFSH_REQ) begin // FES
 					RFSH_REQ       <= 0;
 					SDRAM_RFSH     <= ~SDRAM_RFSH;
 				end
