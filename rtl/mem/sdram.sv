@@ -114,11 +114,14 @@ localparam STATE_IDLE_3  =  8;
 localparam STATE_IDLE_4  =  9;
 localparam STATE_IDLE_5  = 10;
 localparam STATE_RFSH    = 11;
+localparam STATE_IDLE_6  = 12; // FES
+localparam STATE_IDLE_7  = 13; // FES
 
 
 // FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
 reg        old_cpreq = 0;
 reg  [3:0] state = STATE_STARTUP;
+reg        wr_open = 0; // FES: the row of a single write is still open
 
 // FES: the read word comes through the shell's capture, whose registers sit in
 // the DQ pins, not from a register in the fabric. dout changes on clk's falling
@@ -217,15 +220,27 @@ always @(posedge clk) begin
 			end
 			
 			STATE_RFSH: begin
-				state         <= STATE_IDLE_5;
+				state         <= STATE_IDLE_7; // FES: upstream STATE_IDLE_5
 				command       <= CMD_AUTO_REFRESH;
 				chip          <= 1;
 			end
 
+			// FES: a chip of the DE25 needs 80 ns from a refresh to its next command
+			// (tRFC), eight clocks. The second chip is refreshed one clock after the
+			// first, so the next command comes nine clocks after the first refresh.
+			STATE_IDLE_7: state <= STATE_IDLE_6;
+			STATE_IDLE_6: state <= STATE_IDLE_5;
 			STATE_IDLE_5: state <= STATE_IDLE_4;
 			STATE_IDLE_4: state <= STATE_IDLE_3;
 			STATE_IDLE_3: state <= STATE_IDLE_2;
-			STATE_IDLE_2: state <= STATE_IDLE_1;
+			STATE_IDLE_2: begin
+				state         <= STATE_IDLE_1;
+				// FES: the row of a single write closes here, five clocks after its
+				// ACTIVE. Auto precharge would close it after four, 41.4 ns, and the
+				// chip wants 42 (tRAS). A10 is still low, so only this bank closes.
+				wr_open       <= 0;
+				if(wr_open) command <= CMD_PRECHARGE;
+			end
 			STATE_IDLE_1: state <= STATE_IDLE;
 
 			STATE_IDLE: begin
@@ -236,7 +251,7 @@ always @(posedge clk) begin
 					refresh_old<= refresh;
 				end
 				else if (sel & (rd | wr)) begin
-					{cas_addr[12:9],SDRAM_BA,SDRAM_A,cas_addr[8:0]} <= {~wr ? 2'b00 : ~bs, 1'b1, addr[25:1]};
+					{cas_addr[12:9],SDRAM_BA,SDRAM_A,cas_addr[8:0]} <= {~wr ? 2'b00 : ~bs, ~wr, addr[25:1]}; // FES: a write leaves its row open (wr_open)
 					chip       <= addr[26];
 					saved_data <= din;
 					saved_wr   <= wr;
@@ -269,6 +284,7 @@ always @(posedge clk) begin
 					command    <= CMD_WRITE;
 					dq_out     <= saved_data; dq_oe <= 1; // FES
 					ready      <= 1;
+					wr_open    <= 1; // FES
 				end
 				else begin
 					command    <= CMD_READ;
@@ -292,6 +308,7 @@ always @(posedge clk) begin
 
 		if (init) begin
 			state         <= STATE_STARTUP;
+			wr_open       <= 0; // FES
 			refresh_count <= startup_refresh_max - sdram_startup_cycles;
 		end
 	end
