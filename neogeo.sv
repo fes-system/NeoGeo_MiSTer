@@ -204,6 +204,7 @@ localparam CONF_STR = {
 
 wire locked;
 wire CLK_48M, CLK_96M;
+wire clk_sdram_read; // FES: CLK_96M 7.6 ns later: the SDRAM's words are taken at the pins on it
 assign CLK_VIDEO = CLK_48M;
 wire clk_sys = CLK_48M;
 
@@ -213,6 +214,7 @@ pll pll
 	.rst(0),
 	.outclk_0(CLK_96M),
 	.outclk_1(CLK_48M),
+	.outclk_2(clk_sdram_read), // FES
 	.reconfig_to_pll(reconfig_to_pll),
 	.reconfig_from_pll(reconfig_from_pll),
 	.locked(locked)
@@ -1052,6 +1054,7 @@ sdram ram1(
 
 	.init(~locked),	// Init SDRAM as soon as the PLL is locked
 	.clk(CLK_96M),
+	.clk_capture(clk_sdram_read), // FES
 	.addr(sdram_addr[26:1]),
 	.sel(sdr_pri_sel),
 	.dout(sdram1_dout),

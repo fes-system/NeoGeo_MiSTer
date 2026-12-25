@@ -31,6 +31,7 @@ module sdram
 (
 	input             init,        // reset to initialize RAM
 	input             clk,         // clock ~100MHz
+	input             clk_capture, // FES: clk's rate, later: the DQ pins' registers take the read words on it
 
 	inout      [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus (FES: a net driven from dq_out; Quartus Pro drives no inout procedurally)
 	output reg [12:0] SDRAM_A,     // 13 bit multiplexed address bus
@@ -47,7 +48,7 @@ module sdram
 
 	input             sel,
 	input      [26:1] addr,        // 25 bit address for 8bit mode. addr[0] = 0 for 16bit mode for correct operations.
-	output reg [15:0] dout,        // data output to cpu
+	output     [15:0] dout,        // data output to cpu (FES: from the shell's capture, see dq_capture)
 	input      [15:0] din,         // data input from cpu
 	input             wr,          // request write
 	input       [1:0] bs,          // bit1 - write high byte, bit0 - write low byte, Ignored while reading.
@@ -82,6 +83,7 @@ localparam CAS_LATENCY         = 3'd3;     // FES: 3. The DE25's IS42VM16320G-6 
 localparam OP_MODE             = 2'b00;    // only 00 (standard operation) allowed
 localparam NO_WRITE_BURST      = 1'b1;     // 0= write burst enabled, 1=only single access write
 localparam MODE                = {3'b000, NO_WRITE_BURST, OP_MODE, CAS_LATENCY, ACCESS_TYPE, BURST_CODE};
+localparam EXT_MODE            = 13'd0;    // FES: the DE25 chips' extended mode register: full drive strength, all banks refreshed
 
 localparam sdram_startup_cycles= 14'd12100;// 100us, plus a little more, @ 100MHz
 localparam cycles_per_refresh  = 14'd780;  // (64000*100)/8192-1 Calc'd as (64ms @ 100MHz)/8192 rose
@@ -117,6 +119,19 @@ localparam STATE_RFSH    = 11;
 // FES: at module scope, where Quartus Pro keeps its initial value (Warning 16754).
 reg        old_cpreq = 0;
 reg  [3:0] state = STATE_STARTUP;
+
+// FES: the read word comes through the shell's capture, whose registers sit in
+// the DQ pins, not from a register in the fabric. dout changes on clk's falling
+// edge, half a clock later than upstream's, and what reads it (sdram_mux, while
+// ready is high) takes it on the same edge as before.
+fes_sdram_capture #(.FALLING(1)) dq_capture
+(
+	.capture_clock(clk_capture),
+	.clock(clk),
+	.SDRAM_DQ(SDRAM_DQ),
+	.data(dout)
+);
+
 always @(posedge clk) begin
 	reg [CAS_LATENCY:0] data_ready_delay;
 
@@ -131,7 +146,6 @@ always @(posedge clk) begin
 	data_ready_delay <= data_ready_delay>>1;
 	if(data_ready_delay[0]) ready <= 1;
 
-	dout <= SDRAM_DQ;
 	dq_oe <= 0; // FES
 
 	if(SDRAM_EN) begin
@@ -180,6 +194,13 @@ always @(posedge clk) begin
 					// Now load the mode register
 					command     <= CMD_LOAD_MODE;
 					SDRAM_A     <= MODE;
+				end
+				if (refresh_count == startup_refresh_max-36 || refresh_count == startup_refresh_max-4) begin
+					// FES: and the extended one (BA = 2). The chip gives no value for
+					// it after power-on, and it sets how strongly the chip drives DQ.
+					command     <= CMD_LOAD_MODE;
+					SDRAM_A     <= EXT_MODE;
+					SDRAM_BA    <= 2'b10;
 				end
 
 				//------------------------------------------------------
@@ -278,7 +299,6 @@ always @(posedge clk) begin
 		ready    <= 1;
 		cpbusy   <= 0;
 		cprd     <= 0;
-		dout     <= 0;
 		SDRAM_A  <= 0;
 		SDRAM_BA <= 0;
 		command  <= 0;
