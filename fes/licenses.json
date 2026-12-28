@@ -118,6 +118,18 @@
       "path": "rtl/cpu/FX68K/fx68kAlu.sv"
     },
     {
+      "basis": "override: The 68000 microcode Jorge Cwik published as part of FX68K, whose licence is in rtl/cpu/FX68K/fx68k.txt",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu/FX68K/microrom.mem"
+    },
+    {
+      "basis": "override: The 68000 microcode Jorge Cwik published as part of FX68K, whose licence is in rtl/cpu/FX68K/fx68k.txt",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cpu/FX68K/nanorom.mem"
+    },
+    {
       "basis": "override: FX68K's licence is in rtl/cpu/FX68K/fx68k.txt",
       "copyright": [],
       "license": "GPL-3.0-or-later",
