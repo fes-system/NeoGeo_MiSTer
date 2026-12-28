@@ -2,3 +2,6 @@ set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) f
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) fx68kAlu.sv ]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) uaddrPla.sv ]
 # FES: fx68k.sdc is not compiled; its multicycles are reviewed in fes config/port-sdc/mister.neogeo.sdc 
+# FES: fx68k.sv loads these two by name; listing them puts them in the licence record.
+set_global_assignment -name MIF_FILE [file join $::quartus(qip_path) microrom.mem ]
+set_global_assignment -name MIF_FILE [file join $::quartus(qip_path) nanorom.mem ]

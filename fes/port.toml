@@ -28,5 +28,7 @@ overrides = [
   { path = "rtl/cpu/FX68K/fx68k.sv", license = "GPL-3.0-or-later", reason = "FX68K's licence is in rtl/cpu/FX68K/fx68k.txt" },
   { path = "rtl/cpu/FX68K/fx68kAlu.sv", license = "GPL-3.0-or-later", reason = "FX68K's licence is in rtl/cpu/FX68K/fx68k.txt" },
   { path = "rtl/cpu/FX68K/uaddrPla.sv", license = "GPL-3.0-or-later", reason = "FX68K's licence is in rtl/cpu/FX68K/fx68k.txt" },
+  { path = "rtl/cpu/FX68K/microrom.mem", license = "GPL-3.0-or-later", reason = "The 68000 microcode Jorge Cwik published as part of FX68K, whose licence is in rtl/cpu/FX68K/fx68k.txt" },
+  { path = "rtl/cpu/FX68K/nanorom.mem", license = "GPL-3.0-or-later", reason = "The 68000 microcode Jorge Cwik published as part of FX68K, whose licence is in rtl/cpu/FX68K/fx68k.txt" },
   { path = "rtl/jt12/hdl/jt12_pcm.v", license = "GPL-3.0-or-later", reason = "jt12's licence is rtl/jt12/LICENSE (GPL-3.0)" },
 ]
