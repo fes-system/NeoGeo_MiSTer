@@ -43,6 +43,9 @@ module ddram
 	input         we_req,
 	output reg    we_ack,
 
+	// FES: read port 1 serves the six ADPCM-A voices in turn. Each voice reads on
+	// through its own sample, so each has read-ahead words of its own.
+	input      [2:0] rdvoice, // 0-5, steady with rdaddr
 	input     [27:0] rdaddr,
 	output reg [7:0] dout,
 	input            rd_req,
@@ -73,9 +76,11 @@ assign DDRAM_DIN      = ram_data;
 assign DDRAM_WE       = ram_write;
 
 reg  [7:0] ram_burst;
-reg [63:0] ram_q, next_q, ram_q2, next_q2, ram_q3, next_q3;
+reg [63:0] ram_q[0:5], next_q[0:5]; // FES: one of each per voice
+reg [63:0] ram_q2, next_q2, ram_q3, next_q3;
 reg [63:0] ram_data;
-reg [27:0] ram_address, cache_addr, cache_addr2, cache_addr3;
+reg [27:0] cache_addr[0:5];
+reg [27:0] ram_address, cache_addr2, cache_addr3;
 reg        ram_read = 0;
 reg        ram_write = 0;
 reg  [7:0] ram_wr_be;
@@ -83,14 +88,18 @@ reg  [7:0] ram_wr_be;
 reg [2:0]  state  = 0;
 reg [1:0]  ch = 0; 
 
-reg [2:0]  cache_valid;
+reg [2:1]  cache_valid;
+reg [5:0]  voice_valid;
+reg [2:0]  fill_voice; // the voice whose words are being read, as rdvoice moves on once it has its byte
+wire [27:0] voice_addr = cache_addr[rdvoice];
 
 always @(posedge DDRAM_CLK) begin
 	reg old_cpreq;
 	reg [6:0] cpcnt;
 
 	if (cache_reset) begin
-		cache_valid <= 3'b000;
+		cache_valid <= 2'b00;
+		voice_valid <= 6'd0;
 	end
 
 	cpwr <= 0;
@@ -108,15 +117,17 @@ always @(posedge DDRAM_CLK) begin
 					state       <= 1;
 				end
 				else if(rd_req != rd_ack) begin
-					if(cache_valid[0] & (cache_addr[27:3] == rdaddr[27:3])) begin
+					if(voice_valid[rdvoice] & (voice_addr[27:3] == rdaddr[27:3])) begin
 						rd_ack      <= rd_req;
-						dout        <= ram_q[{rdaddr[2:0],3'b000} +:8];
+						dout        <= ram_q[rdvoice][{rdaddr[2:0],3'b000} +:8];
 					end
-					else if(cache_valid[0] & ((cache_addr[27:3]+1'd1) == rdaddr[27:3])) begin
+					else if(voice_valid[rdvoice] & ((voice_addr[27:3]+1'd1) == rdaddr[27:3])) begin
 						rd_ack      <= rd_req;
-						ram_q       <= next_q;
-						dout        <= next_q[{rdaddr[2:0],3'b000} +:8];
-						cache_addr  <= {rdaddr[27:3],3'b000};
+						ram_q[rdvoice] <= next_q[rdvoice];
+						voice_valid[rdvoice] <= 1'b0; // until the word after it is in
+						fill_voice  <= rdvoice;
+						dout        <= next_q[rdvoice][{rdaddr[2:0],3'b000} +:8];
+						cache_addr[rdvoice] <= {rdaddr[27:3],3'b000};
 						ram_address <= {rdaddr[27:3]+1'd1,3'b000};
 						ram_read    <= 1;
 						ram_burst   <= 1;
@@ -125,7 +136,9 @@ always @(posedge DDRAM_CLK) begin
 					end
 					else begin
 						ram_address <= {rdaddr[27:3],3'b000};
-						cache_addr  <= {rdaddr[27:3],3'b000};
+						cache_addr[rdvoice] <= {rdaddr[27:3],3'b000};
+						voice_valid[rdvoice] <= 1'b0;
+						fill_voice  <= rdvoice;
 						ram_read    <= 1;
 						ram_burst   <= 2;
 						ch 			<= 0; 
@@ -195,14 +208,15 @@ always @(posedge DDRAM_CLK) begin
 				end
 
 			1: begin
-					cache_valid <= 3'b000;
+					cache_valid <= 2'b00;
+					voice_valid <= 6'd0;
 					we_ack <= we_req;
 					state  <= 0;
 				end
 
 			2: if(DDRAM_DOUT_READY) begin
 					if (ch==0) begin
-						ram_q  <= DDRAM_DOUT;
+						ram_q[fill_voice] <= DDRAM_DOUT;
 						dout   <= DDRAM_DOUT[{rdaddr[2:0],3'b000} +:8];
 						rd_ack <= rd_req;
 					end
@@ -221,8 +235,8 @@ always @(posedge DDRAM_CLK) begin
 
 			3: if(DDRAM_DOUT_READY) begin
 					if (ch==0) begin
-						next_q <= DDRAM_DOUT;
-						cache_valid[0] <= 1'b1;
+						next_q[fill_voice] <= DDRAM_DOUT;
+						voice_valid[fill_voice] <= 1'b1;
 					end
 					else if (ch==1) begin
 						next_q2 <= DDRAM_DOUT;

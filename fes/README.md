@@ -26,6 +26,12 @@ an upstream file is marked `FES:` with its reason.
   the vertical blank makes a refresh, 3,552 a frame. Upstream took every second
   one, too few for the 8192 that the chips want in 64 ms. `sdram_mux` times
   them so that the 68000 never waits for one.
+- ADPCM sound: the V ROM is in the HPS's DDR, which answers later here than on
+  a DE10-Nano. `neogeo.sv` holds the YM2610 for a late ADPCM-A byte from 8
+  clocks earlier; upstream's hold came after the clock that takes the byte, so
+  the voice played the byte before and was distorted to the end of its sample.
+  `ddram.sv` reads ahead for each of the six ADPCM-A voices, not for all six
+  in one place, so that a late byte is rare.
 - Quartus Pro and Agilex 5: initial values at module scope, declarations
   before use, split mixed declarations, nets for ports driven by instances,
   VHDL package order, six .v files compiled as SystemVerilog, and dpram on

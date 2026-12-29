@@ -1752,6 +1752,8 @@ assign DDRAM_CLK = CLK_96M;
 reg ADPCMA_READ_REQ, ADPCMB_READ_REQ;
 reg ADPCMA_READ_ACK, ADPCMB_READ_ACK;
 reg [24:0] ADPCMA_ADDR_LATCH;	// 16MB(32MB)
+reg [2:0] ADPCMA_VOICE;	// FES: which of the YM2610's six ADPCM-A voices is fetching (0-5), counted beside it
+reg [2:0] ADPCMA_VOICE_LATCH;	// FES: whose sample ADPCMA_ADDR_LATCH is
 reg [24:0] ADPCMB_ADDR_LATCH;	// 32MB
 reg [23:0] ADPCMB_MASK;
 reg [7:0] ADPCMA_ACK_COUNTER;
@@ -1771,8 +1773,12 @@ always @(posedge DDRAM_CLK) begin
 	if (ADPCMA_OE_SR == 2'b10 & ~CD_USE_PCM) begin
 		ADPCMA_READ_REQ <= ~ADPCMA_READ_REQ;
 		ADPCMA_ADDR_LATCH <= {ADPCMA_BANK, ADPCMA_ADDR} & V1ROM_MASK[24:0];
-		// Data is needed on one previous 8MHz clk before next 666KHz clock->(96MHz/666KHz = 144)-12-4=128
-		ADPCMA_ACK_COUNTER <= 8'd128;
+		ADPCMA_VOICE_LATCH <= ADPCMA_VOICE;
+		// Data is needed on one previous 8MHz clk before next 666KHz clock->(96MHz/666KHz = 144)-12=132
+		// FES: upstream counts 128 from here. This is 2 clocks behind the 666KHz clock, and a late byte
+		// holds the YM2610 only from 4 clocks after the count, so the clock at 132 still came: the
+		// YM2610 took the byte before and played it. The hold has to be there by 130: 124 at most.
+		ADPCMA_ACK_COUNTER <= 8'd120;
 	end
 	
 	ADPCMB_MASK <= use_pcm ? V1ROM_MASK[23:0] : V2ROM_MASK[23:0];
@@ -1825,6 +1831,7 @@ ddram DDRAM(
 	.we_ack(adpcm_wrack),
 	.we_byte(ddr_we_byte),
 	
+	.rdvoice(ADPCMA_VOICE_LATCH),
 	.rdaddr(ADPCMA_ADDR_LATCH),
 	.dout(ADPCMA_DOUT),
 	.rd_req(ADPCMA_READ_REQ),
@@ -1953,6 +1960,23 @@ always @(posedge CLK_48M) begin
 	
 	adpcma_d <= ADPCMA_DATA;
 	adpcmb_d <= ADPCMB_DATA;
+end
+
+// FES: the YM2610 fetches for its six ADPCM-A voices in turn, one every 12 of its clocks.
+// Counting them tells the voices apart (which number is which voice does not matter), so
+// ddram can read ahead for each.
+reg [3:0] ADPCMA_VOICE_CLK;
+always @(posedge CLK_48M) begin
+	if (~Z80_nRESET) begin
+		ADPCMA_VOICE <= 0;
+		ADPCMA_VOICE_CLK <= 0;
+	end else if ((CLK_EN_4M_P | CLK_EN_4M_N) & adpcm_en) begin
+		ADPCMA_VOICE_CLK <= ADPCMA_VOICE_CLK + 1'd1;
+		if (ADPCMA_VOICE_CLK == 11) begin
+			ADPCMA_VOICE_CLK <= 0;
+			ADPCMA_VOICE <= (ADPCMA_VOICE == 5) ? 3'd0 : ADPCMA_VOICE + 1'd1;
+		end
+	end
 end
 
 jt10 YM2610(
