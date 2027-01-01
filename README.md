@@ -1,3 +1,19 @@
+**This is the [FES](https://github.com/fes-system/fes) version, for the DE25-Nano.** It builds the Neo Geo as `mister.neogeo`, from [MiSTer-devel/NeoGeo_MiSTer](https://github.com/MiSTer-devel/NeoGeo_MiSTer). The work is on the `fes` branch.
+
+What FES changed:
+
+- Games use both of the DE25's SDRAM chips, 128 MiB together. Sound ROMs are in DDR.
+- ADPCM sound waits for a late byte and reads ahead for each voice, which cures distorted samples on the DE25.
+- SDRAM is refreshed as often as the DE25's chips ask, without holding up the 68000.
+- FES scales and places the picture itself, so the menu has no scaler, crop or scandoubler options.
+- No Neo Geo CD, memory cards or saves yet.
+- You supply the BIOS and the games.
+
+Every change, with its reason, is in [fes/README.md](fes/README.md). Games tested on FES are listed at [fes-system.org](https://fes-system.org/cores/).
+
+The rest of this page is upstream's and describes the MiSTer build. Its installation steps and some of its features don't apply to FES.
+
+---
 
 # [SNK Neo Geo](https://en.wikipedia.org/wiki/Neo_Geo_(system)) for [MiSTer Platform](https://github.com/MiSTer-devel/Main_MiSTer/wiki) 
 
